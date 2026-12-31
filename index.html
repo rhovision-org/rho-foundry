@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f0">
+<title>Rho Foundry — Turn rules into contracts</title>
+<meta name="description" content="Explore how Foundry compiles bounded resource rules into authorized, atomic Rholang contracts.">
+<link rel="stylesheet" href="./style.98ace2647c119de8417a4fcc6693a8f328d610050bb47ed20ac754fbf8cccb22.css">
+<script type="module" src="./app.6c52f26b7f005dc912c36eb6f44addddace30275ea3b0a2a66392fe04ebcfc79.mjs"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="./" aria-label="Rho Foundry home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Rho <strong>Foundry</strong></span></a>
+<nav aria-label="Main"><a href="#lab">Try the lab</a><a href="#compile">How it compiles</a><a href="#evidence">Evidence</a></nav>
+<a class="source" href="https://github.com/rhovision-org/rho-foundry">Source ↗</a>
+</header>
+<main>
+<section class="hero">
+<div class="hero-copy">
+<div class="eyebrow"><span class="dot"></span> <span>THE RHO TOOLKIT / QUOTA CONTRACTS</span></div>
+<h1>Turn resource rules<br>into <em>contracts.</em></h1>
+<p class="lede">One million seats. One hold quota. Foundry translates your quantities, permissions and goals into an atomic Rholang contract.</p>
+<div class="hero-actions"><a class="button primary" href="#lab">Run the example <span aria-hidden="true">↓</span></a><a class="button outline" href="./downloads/quota.9119781dc822e0a9d24246d9b00c3e90541f277ec9d23366e448161466f3cb19.json" download="quota.json">Get the rules <span aria-hidden="true">↗</span></a></div>
+<p class="micro">Created by <a href="https://github.com/aixaria0">AixAria</a> · Open source · Apache-2.0</p>
+</div>
+<div class="hero-art" aria-label="Quota example: manager fill operation reduces free capacity from one million to 750000 and sets 250000 holds">
+<div class="art-top"><span>QUOTA / EXAMPLE 01</span><span>REVISION 0 → 1</span></div>
+<div class="formula"><span>1,000,000</span><span class="formula-caption">TOTAL SEATS <b>·</b> CONSERVED</span></div>
+<div class="hero-ruler" aria-hidden="true"><div class="hero-free"></div><div class="hero-held"></div></div>
+<div class="ruler-label"><span>0</span><span>250k</span><span>500k</span><span>750k</span><span>1m</span></div>
+<div class="hero-values"><div><b>750,000</b><small><i class="free-dot"></i> FREE</small></div><div><b>250,000</b><small><i class="held-dot"></i> HELD</small></div><div><b>0</b><small><i class="issued-dot"></i> ISSUED</small></div></div>
+<div class="art-foot"><span class="status ok">OK</span> Manager calls <code>fill_quota</code> <span class="right-label">1 UPDATE</span></div>
+</div>
+</section>
+<section id="lab" class="section lab-section">
+<div class="section-head"><span class="section-number">01</span><div><span class="eyebrow">INTERACTIVE / LOCAL REFERENCE</span><h2>Quota lab</h2><p>Choose a fixed, compiled fixture. Change a role, select an operation and choose the revision to submit. Watch the counters and the verdict.</p></div></div>
+<div class="lab-grid">
+<div class="counter-card">
+<div class="card-top"><label for="fixture">Fixture</label><select id="fixture"><option value="large">1,000,000 seats · 250,000 hold limit</option><option value="small">32 seats · 8 hold limit</option><option value="native">3 seats · 2 hold limit</option></select></div>
+<div class="cap-caption"><div><small>TOTAL CAPACITY</small><strong id="total">1,000,000</strong></div><div class="revision"><small>REVISION</small><strong id="revision">0</strong></div></div>
+<div class="capacity-track" role="img" aria-label="Current allocation" id="capacity-track"><span id="free-segment"></span><span id="held-segment"></span><span id="issued-segment"></span></div>
+<div class="capacity-values">
+<div><small><i class="free-dot"></i> FREE</small><strong id="free-count">1,000,000</strong></div>
+<div><small><i class="held-dot"></i> HELD</small><strong id="held-count">0</strong></div>
+<div><small><i class="issued-dot"></i> ISSUED</small><strong id="issued-count">0</strong></div>
+</div>
+<div class="invariants"><div><span class="check">✓</span><span>Free + held + issued = <b id="total-check">1,000,000</b></span></div><div><span class="check">✓</span><span>Held ≤ <b id="quota-limit">250,000</b></span></div></div>
+<div class="quota-track"><span>Hold quota used</span><div><i id="quota-meter"></i></div><strong id="quota-used">0%</strong></div>
+<div id="result" class="result" role="status" aria-live="polite"><span class="status state">STATE</span><span>Initial allocation. Ready for a local reference call.</span></div>
+</div>
+<div class="controls-card">
+<div class="card-top"><span class="eyebrow">REQUEST</span><button type="button" id="reset" class="text-button">Reset fixture ↺</button></div>
+<div class="form"><label for="role">Role</label><select id="role"><option value="manager">Manager</option><option value="clerk">Clerk</option></select>
+<label for="operation">Operation</label><select id="operation"><option value="fill_quota">Fill quota</option><option value="reserve">Reserve one</option><option value="issue">Issue one</option><option value="release">Release one</option><option value="inspect">Inspect state</option></select>
+<label for="expected">Expected revision</label><div class="number-field"><input id="expected" type="number" value="0" min="0" max="2147483647" step="1" required><button type="button" id="use-current">Use current</button></div>
+<button type="button" class="button primary full" id="submit">Apply request <span aria-hidden="true">→</span></button>
+</div>
+<div class="preset"><span>QUICK SCENARIOS</span><button type="button" data-preset="fill">Manager fills quota</button><button type="button" data-preset="deny">Clerk tries to fill</button><button type="button" data-preset="race">Competing requests</button></div>
+</div>
+</div>
+<div class="activity"><div class="card-top"><b>Request history</b><span>Latest first · local state only</span></div><ol id="history"><li class="empty-history">No requests yet.</li></ol></div>
+<p class="method-note"><strong>What is running here?</strong> A browser reference for these three fixed fixtures, not a connected Rholo node and not a general-purpose compiler. Checked against 3-seat and 32-seat enumerated reference results; the large fixture follows the recorded native example. No data leaves the page.</p>
+</section>
+<section id="compile" class="section compile-section">
+<div class="section-head"><span class="section-number">02</span><div><span class="eyebrow">TWO COMPILATION PATHS</span><h2>Same rules. Different machinery.</h2><p>Enumerate a finite graph when workflows need multiple actions. Use symbolic counters when linear constraints and a single repeated primitive describe the goal.</p></div></div>
+<div class="comparison">
+<article class="backend enumerated"><div class="backend-head"><span>01 / ENUMERATED</span><span class="tag">32-seat fixture</span></div><h3>261 reachable states</h3><div id="state-grid" class="state-grid" aria-label="261 cells, one per reachable state"></div><p>Store the reachable states and find the shortest authorized primitive path for each supported goal.</p><div class="byte-label"><strong id="enum-bytes">111,472</strong><span> Rholang bytes</span></div></article>
+<article class="backend symbolic"><div class="backend-head"><span>02 / SYMBOLIC</span><span class="tag">Same 32-seat fixture</span></div><h3>0 stored states</h3><div class="symbolic-art"><div class="mini-equation">free + held + issued = 32</div><div class="mini-counters"><span>24</span><span>8</span><span>0</span></div><span class="mini-label">COUNTER VECTOR / EXAMPLE</span></div><p>Keep the counters and arithmetic guards. Check sufficient preservation obligations before emitting the contract.</p><div class="byte-label"><strong id="symbolic-bytes">3,427</strong><span> Rholang bytes</span></div></article>
+</div>
+<div class="stats-strip"><div><span>32-SEAT FIXTURE</span><strong id="reduction">32.5× smaller</strong><p>Symbolic generated source vs. enumerated source for this fixture only.</p></div><div><span>MILLION-SEAT FIXTURE</span><strong id="large-bytes">3,522 bytes</strong><p>Generated symbolic contract. Enumeration exceeds its state budget.</p></div></div>
+</section>
+<section id="evidence" class="section evidence-section">
+<div class="section-head"><span class="section-number">03</span><div><span class="eyebrow">REPRODUCIBLE / SOURCE-PINNED</span><h2>From rules to evidence.</h2><p>Download the real compiler-generated artifacts for the supplied million-seat fixture.</p></div></div>
+<div class="downloads">
+<a href="./downloads/quota.9119781dc822e0a9d24246d9b00c3e90541f277ec9d23366e448161466f3cb19.json" download="quota.json"><span class="file-icon" aria-hidden="true">{} </span><span><b>Input rules</b><small>quota.json · counters, roles, guards, goal</small></span><span>↓</span></a>
+<a href="./downloads/contract.6e6eec43f570b5a9eb6162f0cacc9b4f5737c31e757956f9ce95a93de421297a.rho" download="contract.rho"><span class="file-icon" aria-hidden="true">ρ</span><span><b>Generated Rholang</b><small>contract.rho · executable factory source</small></span><span>↓</span></a>
+<a href="./downloads/machine.eeb4459c67191c83314ea6efe624f2caa1a43103d02fabd66a88669211afed68.json" download="machine.json"><span class="file-icon" aria-hidden="true">#</span><span><b>Machine manifest</b><small>machine.json · exact source SHA-256 and proof labels</small></span><span>↓</span></a>
+</div>
+<div class="verify"><div><b>Generated contract SHA-256</b><code id="source-hash">Loading fixture…</code></div><button type="button" class="button outline" id="verify-hash">Check downloaded bytes</button><p id="hash-result" role="status" aria-live="polite">Compare the locally fetched site artifact with the compiler manifest.</p></div>
+<div class="evidence-links"><article><span class="eyebrow">NATIVE RHOLO</span><h3>Controlled runtime tests</h3><p>The recorded native test exercised the million-seat quota and competing same-version calls, and compared small fixtures. The browser does not run the native runtime.</p><a href="https://github.com/rhovision-org/rho-foundry/actions/runs/45806395234">Recorded benchmark and native run ↗</a></article><article><span class="eyebrow">REPRODUCE</span><h3>Use the compiler</h3><p>With Python 3.11+, compile the real example checked into the repository.</p><pre><code>python3 -m foundry examples/hold-quota.json --symbolic --out quota</code></pre><a href="https://github.com/rhovision-org/rho-foundry/blob/main/docs/SYMBOLIC.md">Symbolic proof rules ↗</a></article></div>
+</section>
+<section class="section ecosystem"><div class="section-head"><span class="section-number">04</span><div><span class="eyebrow">THE RHO TOOLKIT</span><h2>Compose the right tools.</h2><p>Foundry handles counters. Other tools solve separate contract and observability problems.</p></div></div><div class="ecosystem-grid">
+<a href="https://github.com/rhovision-org/rho-forge"><span>FORGE ↗</span><b>Independent revision scopes</b><p>Workflows across independent resource groups.</p></a>
+<a href="https://github.com/rhovision-org/rho-weave"><span>WEAVE ↗</span><b>Authorized recovery</b><p>Imports enumerated Foundry machines; not symbolic output.</p></a>
+<a href="https://github.com/rhovision-org/rho-observer"><span>OBSERVER ↗</span><b>Finalized read anchors</b><p>Separately corroborates a network read.</p></a>
+</div></section>
+</main>
+<footer><span>Rho Foundry · Created by <a href="https://github.com/aixaria0">AixAria</a></span><span><a href="./LICENSE">Apache-2.0</a> · <a href="https://github.com/rhovision-org/rho-foundry">Repository ↗</a></span></footer>
+<noscript><p class="method-note">JavaScript is needed for the interactive reference; the compiler artifacts and documentation remain available.</p></noscript>
+</body>
+</html>

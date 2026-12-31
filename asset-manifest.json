@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "files": {
+    ".nojekyll": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "NOTICE": {
+      "bytes": 357,
+      "sha256": "fa222991c1162f3841d4e4993eeca5213bd90a0ec065a435abd68571ba859f1a"
+    },
+    "app.6c52f26b7f005dc912c36eb6f44addddace30275ea3b0a2a66392fe04ebcfc79.mjs": {
+      "bytes": 5815,
+      "sha256": "6c52f26b7f005dc912c36eb6f44addddace30275ea3b0a2a66392fe04ebcfc79"
+    },
+    "data.86c7e28fa9119d8fc4548245264c07fb87284fc9563ef07d13ddaefc2bdc2c65.mjs": {
+      "bytes": 10044,
+      "sha256": "86c7e28fa9119d8fc4548245264c07fb87284fc9563ef07d13ddaefc2bdc2c65"
+    },
+    "downloads/contract.6e6eec43f570b5a9eb6162f0cacc9b4f5737c31e757956f9ce95a93de421297a.rho": {
+      "bytes": 3522,
+      "sha256": "6e6eec43f570b5a9eb6162f0cacc9b4f5737c31e757956f9ce95a93de421297a"
+    },
+    "downloads/machine.eeb4459c67191c83314ea6efe624f2caa1a43103d02fabd66a88669211afed68.json": {
+      "bytes": 790,
+      "sha256": "eeb4459c67191c83314ea6efe624f2caa1a43103d02fabd66a88669211afed68"
+    },
+    "downloads/quota.9119781dc822e0a9d24246d9b00c3e90541f277ec9d23366e448161466f3cb19.json": {
+      "bytes": 1502,
+      "sha256": "9119781dc822e0a9d24246d9b00c3e90541f277ec9d23366e448161466f3cb19"
+    },
+    "index.html": {
+      "bytes": 11967,
+      "sha256": "63e3301af7b480b1e99ef02c6d9a96ea070efcc49a893b3855de7826a72c0841"
+    },
+    "model.b749a333b93e9a730a0f860c2e2091ebc5c2cda2b06ebd9fe406f8d70ba97931.mjs": {
+      "bytes": 3118,
+      "sha256": "b749a333b93e9a730a0f860c2e2091ebc5c2cda2b06ebd9fe406f8d70ba97931"
+    },
+    "style.98ace2647c119de8417a4fcc6693a8f328d610050bb47ed20ac754fbf8cccb22.css": {
+      "bytes": 14057,
+      "sha256": "98ace2647c119de8417a4fcc6693a8f328d610050bb47ed20ac754fbf8cccb22"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "rho-foundry/symbolic-v1",
+  "name": "hold_quota",
+  "spec_sha256": "baa751d8ae80c5c1299b482170d8080a0aa82d61d46f8af5997782c419833b83",
+  "source_sha256": "6e6eec43f570b5a9eb6162f0cacc9b4f5737c31e757956f9ce95a93de421297a",
+  "resources": [
+    "free",
+    "held",
+    "issued"
+  ],
+  "initial": [
+    1000000,
+    0,
+    0
+  ],
+  "capacities": [
+    1000000,
+    1000000,
+    1000000
+  ],
+  "roles": [
+    "clerk",
+    "manager"
+  ],
+  "max_version": 2147483647,
+  "preservation": {
+    "reserve": [
+      "inductive",
+      "interval_bound"
+    ],
+    "issue": [
+      "inductive",
+      "inductive"
+    ],
+    "release": [
+      "inductive",
+      "inductive"
+    ]
+  },
+  "macros": {
+    "fill_quota": {
+      "primitive": "reserve",
+      "max_steps": 1000000
+    }
+  }
+}
