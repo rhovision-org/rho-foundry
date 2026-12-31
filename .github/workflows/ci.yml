@@ -59,3 +59,23 @@ jobs:
             .local/symbolic-runtime.json
             .local/symbolic-benchmark.json
           if-no-files-found: error
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated site fixtures
+        run: PYTHONPATH=. python tools/build_site_data.py --check
+      - name: Verify exact static asset manifest
+        run: python tools/site_asset_manifest.py --check
+      - name: Compare browser reference to compiler machines
+        run: PYTHONPATH=. python tools/build_site_data.py --reference | node tests/site-check.mjs
+      - name: Check browser module syntax
+        run: |
+          for module in site/*.mjs; do node --check "$module"; done

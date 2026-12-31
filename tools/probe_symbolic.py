@@ -82,6 +82,30 @@ def probe(request, anchor, _quick):
                     status, position, version = simulate(flat, position, version, who, action, revision)
                     expected.append([i, status, flat["states"][position], version])
                 compare(f"{state}:{role}:{op}", wrap(small["roles"], source, seq_body(small, calls)), expected)
+    # A decreasing unit-rate equality fixes a positive repetition count. An
+    # equality guard that holds only at the first input must refuse a second
+    # repetition rather than merely checking the initial and final states.
+    for restrictive in (False, True):
+        raw = quota_spec(3, 2)
+        raw["goals"].append({"name": "clear_holds", "role": "manager",
+                             "actions": ["release"],
+                             "predicates": [{"weights": {"held": 1}, "op": "eq", "rhs": 0}]})
+        if restrictive:
+            next(a for a in raw["actions"] if a["name"] == "release")["guards"] = [
+                {"weights": {"held": 1}, "op": "eq", "rhs": 2}]
+        flat, _ = compile_protocol(raw)
+        _, source = compile_symbolic(raw)
+        calls = [
+            ("manager", "fill_quota", 0), ("manager", "clear_holds", 1),
+            ("manager", "inspect", 0), ("manager", "clear_holds", 2 if not restrictive else 1),
+            ("manager", "release", 2 if not restrictive else 1), ("manager", "inspect", 0),
+        ]
+        position, version, expected = 0, 0, []
+        for i, (role, operation, revision) in enumerate(calls):
+            status, position, version = simulate(flat, position, version, role, operation, revision)
+            expected.append([i, status, flat["states"][position], version])
+        compare("decreasing-goal-equality-guard" if restrictive else "decreasing-goal",
+                wrap(raw["roles"], source, seq_body(raw, calls)), expected)
     return rows
 
 

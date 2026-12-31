@@ -1,10 +1,14 @@
 import copy
+import hashlib
+import subprocess
+import sys
+import tempfile
 import json
 import random
 import unittest
 from collections import deque
 from pathlib import Path
-from foundry.core import manifest, rholang, simulate, parse, load_spec, SpecError, MAX_VERSION
+from foundry.core import manifest, rholang, simulate, parse, load_spec, SpecError, MAX_VERSION, compile_protocol
 
 ROOT=Path(__file__).resolve().parents[1]
 def spec(name="escrow"):
@@ -110,6 +114,31 @@ class Tests(unittest.TestCase):
     def test_unreachable_goal(self):
         raw=spec();raw["goals"][0]["actions"]=["release"]
         m=manifest(raw);self.assertEqual(simulate(m,0,0,"settler","settle",0),("DENIED",0,0))
+    def test_machine_binds_exact_generated_source(self):
+        for example in ("escrow", "reservation"):
+            raw = spec(example)
+            m, source = compile_protocol(raw)
+            self.assertEqual(m["schema"], 1)
+            self.assertEqual(m["source_sha256"], hashlib.sha256(source.encode("utf-8")).hexdigest())
+            self.assertEqual(m, manifest(raw))
+            self.assertNotEqual(m["source_sha256"], hashlib.sha256(source.rstrip().encode("utf-8")).hexdigest())
+
+    def test_deep_invalid_json_is_handled_without_output(self):
+        deep = "[" * 2000 + "0" + "]" * 2000
+        text = {"brackets": "[" * 100 + chr(34) + "{" * 100}
+        self.assertEqual(load_spec(json.dumps(text)), text)
+        with self.assertRaisesRegex(SpecError, "nesting"):
+            load_spec(deep)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "bad.json"
+            out = Path(d) / "generated"
+            path.write_text(deep)
+            result = subprocess.run([sys.executable, "-m", "foundry", str(path), "--out", str(out)],
+                                    cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stderr)["status"], "ERROR")
+            self.assertFalse(out.exists())
+
     def test_deny_does_not_change_version(self):
         m=manifest(spec());self.assertEqual(simulate(m,0,3,"buyer","release",3),("DENIED",0,3))
         self.assertEqual(simulate(m,0,3,"buyer","fund",True),("STALE",0,3))
