@@ -1,9 +1,11 @@
 import json
+import random
+from itertools import product
 from pathlib import Path
 import unittest
 
-from foundry.core import SpecError, compile_protocol, manifest, rholang
-from foundry.symbolic import compile_symbolic
+from foundry.core import Action, Predicate, SpecError, compile_protocol, manifest, rholang
+from foundry.symbolic import _obligation, compile_symbolic
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +45,39 @@ class SymbolicCompilation(unittest.TestCase):
         spec["goals"][0]["predicates"][0]["weights"]["held"] = 2
         with self.assertRaisesRegex(SpecError, "unit-rate equality"):
             compile_symbolic(spec)
+
+    def test_proof_obligations_are_sound_on_bounded_boxes(self):
+        # Independent exhaustive evaluation of every enabled source in each
+        # small box. Accepted proofs must preserve the invariant; rejected
+        # (inconclusive) proofs are deliberately not assumed incorrect.
+        rng = random.Random(8721)
+        checked = accepted = 0
+        labels = set()
+        for _ in range(3000):
+            caps = tuple(rng.randrange(5) for _ in range(2))
+            d = tuple(rng.randrange(-3, 4) for _ in caps)
+            w = tuple(rng.randrange(-3, 4) for _ in caps)
+            inv = Predicate(w, rng.choice(("eq", "le", "ge")), rng.randrange(-8, 9))
+            guards = tuple(Predicate(w if rng.random() < .6 else tuple(rng.randrange(-3, 4) for _ in caps),
+                                     rng.choice(("eq", "le", "ge")), rng.randrange(-8, 9))
+                           for _ in range(rng.randrange(3)))
+            a = Action("step", ("manager",), guards, d)
+            result = _obligation(inv, a, caps)
+            if result is None:
+                continue
+            accepted += 1
+            labels.add(result)
+            for state in product(*(range(c + 1) for c in caps)):
+                target = tuple(x + shift for x, shift in zip(state, d))
+                if not inv.holds(state) or not all(g.holds(state) for g in guards):
+                    continue
+                if not all(0 <= x <= c for x, c in zip(target, caps)):
+                    continue
+                checked += 1
+                self.assertTrue(inv.holds(target), (caps, state, target, inv, a, result))
+        self.assertGreater(accepted, 100)
+        self.assertGreater(checked, 100)
+        self.assertTrue({"inductive", "interval_bound", "disabled_by_capacity", "disabled_by_constraints"} <= labels)
 
     def test_single_pass_preserves_both_enumerated_artifacts(self):
         for name in ("escrow", "reservation"):

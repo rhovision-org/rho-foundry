@@ -10,6 +10,7 @@ MAX_EDGES = 24000
 MAX_RULES = 24000
 MAX_PLAN_STEPS = 1000000
 MAX_VERSION = 2147483647
+MAX_JSON_DEPTH = 64
 NAME = re.compile(r"[a-z][a-z0-9_]{0,31}\Z")
 
 class SpecError(ValueError):
@@ -41,13 +42,34 @@ def digest(x):
 
 def load_spec(text):
     require(len(text.encode()) <= 262144, "spec byte limit")
+    # Keep parsing resource bounds independent of Python's JSON recursion limit.
+    depth = 0
+    quoted = escaped = False
+    for ch in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                quoted = False
+        elif ch == '"':
+            quoted = True
+        elif ch in "[{":
+            depth += 1
+            require(depth <= MAX_JSON_DEPTH, "spec nesting exceeds depth limit")
+        elif ch in "]}":
+            depth -= 1
     def no_duplicates(pairs):
         result = {}
         for k,v in pairs:
             require(k not in result, "duplicate JSON field: " + k)
             result[k] = v
         return result
-    return json.loads(text, object_pairs_hook=no_duplicates)
+    try:
+        return json.loads(text, object_pairs_hook=no_duplicates)
+    except RecursionError as exc:
+        raise SpecError("spec nesting exceeds parser limit") from exc
 
 @dataclass(frozen=True)
 class Predicate:
@@ -196,10 +218,12 @@ def synthesize(raw):
 def manifest(raw):
     return _manifest(raw, synthesize(raw))
 
-def _manifest(raw, analysis):
+def _manifest(raw, analysis, source=None):
     p,states,edges,rows,plans=analysis
+    if source is None:
+        source = _rholang(analysis)
     return {
-        "schema":1,"spec_sha256":digest(raw),"name":p.name,"resources":list(p.resources),"roles":list(p.roles),
+        "schema":1,"spec_sha256":digest(raw),"source_sha256":hashlib.sha256(source.encode("utf-8")).hexdigest(),"name":p.name,"resources":list(p.resources),"roles":list(p.roles),
         "states":[list(s) for s in states],"initial":0,"edges":[list(e) for e in edges],
         "rules":[{"role":r,"state":s,"operation":op,"target":t,"path":list(path)}
                  for r in p.roles for (s,op),(t,path) in sorted(rows[r].items())],
@@ -239,7 +263,8 @@ def _rholang(analysis):
 def compile_protocol(raw):
     """Produce both artifacts from a single reachability and planning pass."""
     analysis = synthesize(raw)
-    return _manifest(raw, analysis), _rholang(analysis)
+    source = _rholang(analysis)
+    return _manifest(raw, analysis, source), source
 
 def simulate(m, state, version, role, op, expected):
     require(integer(state,0,len(m["states"])-1) and integer(version,0,m["max_version"]),"invalid machine state")

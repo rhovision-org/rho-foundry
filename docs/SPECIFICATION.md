@@ -4,7 +4,7 @@ Return to the [main README](../README.md) for a first example.
 
 ## Inputs
 
-All objects must contain exactly their documented fields. Unknown and duplicate JSON keys are rejected. Identifiers match `[a-z][a-z0-9_]{0,31}`.
+All objects must contain exactly their documented fields. Unknown and duplicate JSON keys are rejected. JSON nesting is limited to 64 levels; the CLI reports a handled error with no output directory for invalid input. Identifiers match `[a-z][a-z0-9_]{0,31}`.
 
 ### Protocol
 
@@ -39,7 +39,7 @@ Every listed primitive action must be authorized for the declared role. The targ
 
 `contract.rho` is a Rholang factory definition, not a standalone deployed instance.
 
-`machine.json` includes the canonical specification SHA-256, sorted resource names, role order, initial state ID, state vectors, primitive edges and generated rules. Every rule has a role, operation, source state, target state and the primitive path represented by that transition.
+`machine.json` includes the canonical specification SHA-256 and the SHA-256 of the exact UTF-8 bytes of `contract.rho` (including its final newline), sorted resource names, role order, initial state ID, state vectors, primitive edges and generated rules. Every rule has a role, operation, source state, target state and the primitive path represented by that transition.
 
 Call the private factory with a reply name to obtain role capabilities. Each successful operation checks the expected version and increases it by one. All resources of an instance share a single private state token. Do not leak the role capabilities or give an untrusted caller the factory or another role's capabilities. A role can read the modeled state. Goal transitions do not carry out external effects or collect independent approvals.
 
@@ -48,6 +48,7 @@ Call the private factory with a reply name to obtain role capabilities. Each suc
 | Item | Maximum |
 | --- | ---: |
 | Specification file size | 262,144 bytes |
+| JSON nesting depth | 64 |
 | Resources | 12 |
 | Roles | 16 |
 | Primitive actions | 64 |

@@ -11,3 +11,11 @@ python3 docs/motion/render.py
 ```
 
 The command writes the GIF and the static PNG beside the renderer.
+
+### Quota replay
+
+`quota-replay.gif` and its static `quota-replay.png` storyboard illustrate the initial million-seat quota, the clerk denial, the manager's accepted fill and a stale competing request. Values follow the controlled fixture sequence and same-revision race in `tools/probe_symbolic.py`; animation duration does not measure native runtime latency. Reproduce with Pillow and DejaVu Sans available:
+
+```sh
+python3 tools/render_quota_motion.py
+```

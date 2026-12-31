@@ -1,0 +1,23 @@
+// Rho Foundry symbolic counters; spec sha256 baa751d8ae80c5c1299b482170d8080a0aa82d61d46f8af5997782c419833b83
+contract factory(ready) = {
+  new state, dispatch, cap0, cap1, run0, run1, run2, run3 in {
+    state!((0, 1000000, 0, 0)) |
+    contract run0(@version, @r0, @r1, @r2, ret) = { match ((-1 < (r0 + (-1 * 1))), ((r0 + (-1 * 1)) < 1000001), (-1 < (r1 + (1 * 1))), ((r1 + (1 * 1)) < 1000001), (-1 < r2), (r2 < 1000001), (((1 * r1)) < 250000)) { (true, true, true, true, true, true, true) => { state!((version + 1, (r0 + (-1 * 1)), (r1 + (1 * 1)), r2)) | ret!(("OK", [(r0 + (-1 * 1)), (r1 + (1 * 1)), r2], version + 1)) } _ => { state!((version, r0, r1, r2)) | ret!(("DENIED", [r0, r1, r2], version)) } } } |
+    contract run1(@version, @r0, @r1, @r2, ret) = { match ((-1 < r0), (r0 < 1000001), (-1 < (r1 + (-1 * 1))), ((r1 + (-1 * 1)) < 1000001), (-1 < (r2 + (1 * 1))), ((r2 + (1 * 1)) < 1000001)) { (true, true, true, true, true, true) => { state!((version + 1, r0, (r1 + (-1 * 1)), (r2 + (1 * 1)))) | ret!(("OK", [r0, (r1 + (-1 * 1)), (r2 + (1 * 1))], version + 1)) } _ => { state!((version, r0, r1, r2)) | ret!(("DENIED", [r0, r1, r2], version)) } } } |
+    contract run2(@version, @r0, @r1, @r2, ret) = { match ((-1 < (r0 + (1 * 1))), ((r0 + (1 * 1)) < 1000001), (-1 < (r1 + (-1 * 1))), ((r1 + (-1 * 1)) < 1000001), (-1 < r2), (r2 < 1000001)) { (true, true, true, true, true, true) => { state!((version + 1, (r0 + (1 * 1)), (r1 + (-1 * 1)), r2)) | ret!(("OK", [(r0 + (1 * 1)), (r1 + (-1 * 1)), r2], version + 1)) } _ => { state!((version, r0, r1, r2)) | ret!(("DENIED", [r0, r1, r2], version)) } } } |
+    contract run3(@version, @r0, @r1, @r2, ret) = { new count in { count!(250000 - ((1 * r1))) | for (@steps <- count) { match (0 < steps, steps < 1000001) { (true, true) => { match ((-1 < (r0 + (-1 * steps))), ((r0 + (-1 * steps)) < 1000001), (-1 < (r1 + (1 * steps))), ((r1 + (1 * steps)) < 1000001), (-1 < r2), (r2 < 1000001), (((1 * r1)) < 250000), (((1 * (r1 + (1 * (steps - 1))))) < 250000), (((1 * (r1 + (1 * steps)))) == 250000)) { (true, true, true, true, true, true, true, true, true) => { state!((version + 1, (r0 + (-1 * steps)), (r1 + (1 * steps)), r2)) | ret!(("OK", [(r0 + (-1 * steps)), (r1 + (1 * steps)), r2], version + 1)) } _ => { state!((version, r0, r1, r2)) | ret!(("DENIED", [r0, r1, r2], version)) } } } _ => { state!((version, r0, r1, r2)) | ret!(("DENIED", [r0, r1, r2], version)) } } } } } |
+    contract cap0(@op, @expected, ret) = { dispatch!(0, op, expected, *ret) } |
+    contract cap1(@op, @expected, ret) = { dispatch!(1, op, expected, *ret) } |
+    contract dispatch(@who, @op, @expected, ret) = {
+      for (@(version, r0, r1, r2) <- state) { if (op == "inspect") { state!((version, r0, r1, r2)) | ret!(("STATE", [r0, r1, r2], version)) } else { if (expected == version) { if (version < 2147483647) { match (who, op) {
+          (0, "reserve") => { run0!(version, r0, r1, r2, *ret) }
+          (1, "reserve") => { run0!(version, r0, r1, r2, *ret) }
+          (0, "issue") => { run1!(version, r0, r1, r2, *ret) }
+          (1, "release") => { run2!(version, r0, r1, r2, *ret) }
+          (1, "fill_quota") => { run3!(version, r0, r1, r2, *ret) }
+          _ => { state!((version, r0, r1, r2)) | ret!(("DENIED", [r0, r1, r2], version)) }
+        } } else { state!((version, r0, r1, r2)) | ret!(("EXHAUSTED", [r0, r1, r2], version)) } } else { state!((version, r0, r1, r2)) | ret!(("STALE", [r0, r1, r2], version)) } } }
+    } |
+    ready!(bundle+{*cap0}, bundle+{*cap1})
+  }
+}
